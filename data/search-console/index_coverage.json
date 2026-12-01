@@ -3,23 +3,30 @@
  "site": "https://whisperalmanac.com",
  "urls": {
   "https://whisperalmanac.com/privacy/": {
-   "verdict": "NEUTRAL",
-   "state": "Discovered - currently not indexed",
-   "last_crawl": null,
-   "inspected_at": "2026-11-25T06:12:38.446Z"
+   "verdict": "PASS",
+   "state": "Submitted and indexed",
+   "last_crawl": "2026-11-25T10:15:02Z",
+   "inspected_at": "2026-12-01T00:10:02.736Z"
   },
   "https://whisperalmanac.com/": {
    "verdict": "NEUTRAL",
    "state": "Discovered - currently not indexed",
    "last_crawl": null,
-   "inspected_at": "2026-11-25T06:12:38.446Z"
+   "inspected_at": "2026-12-01T00:10:02.736Z"
+  },
+  "https://whisperalmanac.com/about/": {
+   "verdict": "PASS",
+   "state": "Submitted and indexed",
+   "last_crawl": "2026-11-27T13:56:22Z",
+   "inspected_at": "2026-12-01T00:10:02.736Z"
   }
  },
  "property": "sc-domain:whisperalmanac.com",
- "generated_at": "2026-11-25T06:12:38.446Z",
- "sitemap_urls": 2,
- "inspected": 2,
+ "generated_at": "2026-12-01T00:10:02.736Z",
+ "sitemap_urls": 3,
+ "inspected": 3,
  "states": {
-  "Discovered - currently not indexed": 2
+  "Submitted and indexed": 2,
+  "Discovered - currently not indexed": 1
  }
 }
