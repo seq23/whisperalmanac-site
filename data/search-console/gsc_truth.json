@@ -3,14 +3,14 @@
  "site": "https://whisperalmanac.com",
  "property": "sc-domain:whisperalmanac.com",
  "window": {
-  "start": "2026-11-01",
-  "end": "2026-11-28"
+  "start": "2026-11-02",
+  "end": "2026-11-29"
  },
- "generated_at": "2026-12-01T00:10:02.736Z",
+ "generated_at": "2026-12-02T09:09:46.659Z",
  "totals": {
   "rows": 0,
   "clicks": 0,
-  "impressions": 10,
+  "impressions": 17,
   "queries": 0,
   "pages": 0
  },
@@ -44,6 +44,12 @@
    "clicks": 0,
    "impressions": 6,
    "position": 2
+  },
+  {
+   "date": "2026-11-29",
+   "clicks": 0,
+   "impressions": 7,
+   "position": 3.1
   }
  ],
  "rows": []
