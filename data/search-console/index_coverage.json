@@ -6,23 +6,23 @@
    "verdict": "PASS",
    "state": "Submitted and indexed",
    "last_crawl": "2026-11-25T10:15:02Z",
-   "inspected_at": "2026-12-02T09:09:46.659Z"
+   "inspected_at": "2026-12-03T13:36:48.046Z"
   },
   "https://whisperalmanac.com/": {
    "verdict": "NEUTRAL",
    "state": "Discovered - currently not indexed",
    "last_crawl": null,
-   "inspected_at": "2026-12-02T09:09:46.659Z"
+   "inspected_at": "2026-12-03T13:36:48.046Z"
   },
   "https://whisperalmanac.com/about/": {
    "verdict": "PASS",
    "state": "Submitted and indexed",
    "last_crawl": "2026-11-27T13:56:22Z",
-   "inspected_at": "2026-12-02T09:09:46.659Z"
+   "inspected_at": "2026-12-03T13:36:48.046Z"
   }
  },
  "property": "sc-domain:whisperalmanac.com",
- "generated_at": "2026-12-02T09:09:46.659Z",
+ "generated_at": "2026-12-03T13:36:48.046Z",
  "sitemap_urls": 3,
  "inspected": 3,
  "states": {
