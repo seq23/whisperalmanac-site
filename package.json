@@ -1,0 +1,13 @@
+{
+  "name": "whisperalmanac-site",
+  "private": true,
+  "type": "module",
+  "description": "Only for the shared free model reader (search-loop/free-reader); the site itself has no build step.",
+  "scripts": {
+    "test": "node scripts/validate-site.mjs && node --test test/*.test.mjs",
+    "llm:check": "node scripts/lib/llm-router.mjs --check"
+  },
+  "dependencies": {
+    "search-loop": "github:seq23/search-loop#v1.18.0"
+  }
+}

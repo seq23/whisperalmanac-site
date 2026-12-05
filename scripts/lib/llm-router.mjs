@@ -1,38 +1,46 @@
 // The only door to a language model in this repository (Search Readiness i3). Nothing calls a model
 // today; anything that ever does goes through chat() here, and test/zero-paid.test.mjs fails the build
 // if any other file names a model endpoint. Rules: config/llm_routing.json, docs/cost/zero-paid-llm.md.
-//   - only the :free model ids in config/llm_routing.json, tried in order
-//   - max_cost_usd must be 0; a response that reports a non-zero usage.cost is NAMED STOP [PAID_MODEL]
+//   - which models run is the model plan (boss-os src/shared/models/chains.json), read by the shared
+//     free reader search-loop/free-reader: kind 4 (public_bulk, public page writing), $0 lanes only.
+//     This file and config/llm_routing.json list no models of their own.
+//   - max_cost_usd must be 0; a reported cost or an answer from a model off the plan throws PaidCostError
+//
+//   node scripts/lib/llm-router.mjs --check          the plan reads and kind 4's OpenRouter models are still $0
+//   node scripts/lib/llm-router.mjs --check --ping   ...and one free model answers a marked TEST prompt
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { freeRead, checkFree, PaidCostError } from 'search-loop/free-reader';
 
+export { PaidCostError };
+export const PLAN_KIND = 4;
 const CONFIG = new URL('../../config/llm_routing.json', import.meta.url);
 
-/** The routing config, refused unless every model is :free and the cost cap is 0. */
+/** The routing policy, refused unless the cost cap is 0, there is no paid fallback and no model list. */
 export function routing(raw = readFileSync(CONFIG, 'utf8')) {
   const cfg = JSON.parse(raw);
-  const ids = (cfg.models ?? []).map((m) => m.id);
   if (cfg.policy?.max_cost_usd !== 0) throw Error(`NAMED STOP [PAID_MODEL] max_cost_usd is ${cfg.policy?.max_cost_usd}, must be 0`);
-  if (!ids.length) throw Error('NAMED STOP [NO_FREE_MODEL] config/llm_routing.json lists no models');
-  const paid = ids.filter((id) => !/:free$/.test(id));
-  if (paid.length) throw Error(`NAMED STOP [PAID_MODEL] non-free model ids: ${paid.join(', ')}`);
-  return { ids, maxCostUsd: 0 };
+  if (cfg.policy?.paid_fallback !== false) throw Error('NAMED STOP [PAID_MODEL] policy.paid_fallback must be false');
+  // A model list here would be a second source of truth beside the plan: refused.
+  if ('models' in cfg) throw Error('NAMED STOP [MODEL_LIST_NOT_ALLOWED] config/llm_routing.json lists models; the model plan (boss-os chains.json) is the only model list');
+  return { kind: PLAN_KIND, maxCostUsd: 0 };
 }
 
-/** One chat completion through OpenRouter's free models, first that answers wins. */
-export async function chat(messages, { key = process.env.OPENROUTER_API_KEY, fetchImpl = fetch } = {}) {
-  if (!key) throw Error('NAMED STOP [SECRET_MISSING_OPENROUTER_API_KEY]');
-  const { ids } = routing();
-  const errors = [];
-  for (const model of ids) {
-    const r = await fetchImpl('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST', signal: AbortSignal.timeout(90_000),
-      headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ model, messages, usage: { include: true } }),
-    }).catch((e) => ({ ok: false, status: e.message }));
-    if (!r.ok) { errors.push(`${model}: ${r.status}`); continue; }
-    const body = await r.json();
-    if (Number(body.usage?.cost ?? 0) !== 0) throw Error(`NAMED STOP [PAID_MODEL] ${model} reported cost ${body.usage.cost}`);
-    return { model, text: body.choices?.[0]?.message?.content ?? '' };
-  }
-  throw Error(`NAMED STOP [NO_FREE_MODEL_ANSWERED] ${errors.join('; ')}`);
+/**
+ * One chat completion from the plan's kind 4, $0 lanes only. Returns { model, lane, text }.
+ * Throws `NAMED STOP [<stop>]` (NO_FREE_MODEL, FREE_MODEL_KEY_MISSING, MODEL_PLAN_UNREADABLE, ...)
+ * when nothing answered, and PaidCostError on any reported cost or off-plan model.
+ */
+export async function chat(messages, { env = process.env, fetchImpl = fetch, plan, read = freeRead, maxTokens, temperature } = {}) {
+  const { kind } = routing();
+  const r = await read({ kind, messages, env, fetchImpl, plan, maxTokens, temperature });
+  if (!r.ok) throw Object.assign(Error(`NAMED STOP [${r.stop}] ${r.reason}`), { stop: r.stop });
+  return { model: r.model, lane: r.lane, text: r.text };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url) && process.argv.includes('--check')) {
+  routing();
+  const r = await checkFree({ kind: PLAN_KIND, ping: process.argv.includes('--ping') });
+  console.log(`LLM_ROUTER_RECEIPT ${JSON.stringify({ ok: r.ok, ...r.receipt, problems: r.problems })}`);
+  process.exit(r.ok ? 0 : 1);
 }
