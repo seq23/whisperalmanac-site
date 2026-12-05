@@ -7,18 +7,8 @@
   "policy": {
     "max_cost_usd": 0,
     "paid_fallback": false,
-    "on_reported_cost": "NAMED STOP [PAID_MODEL]: a response with a non-zero usage.cost stops the run",
-    "read_by": "scripts/lib/llm-router.mjs (the only door to a model; nothing in this repository calls one today)"
-  },
-  "pricing_snapshot": {
-    "date": "2026-11-06",
-    "source": "https://openrouter.ai/api/v1/models (no key)",
-    "filter": "pricing.prompt == \"0\" && pricing.completion == \"0\""
-  },
-  "models": [
-    { "id": "google/gemma-4-31b-it:free" },
-    { "id": "google/gemma-4-26b-a4b-it:free" },
-    { "id": "nvidia/nemotron-3-ultra-550b-a55b:free" },
-    { "id": "nvidia/nemotron-3.5-lightning:free" }
-  ]
+    "on_reported_cost": "PaidCostError (PAID_COST_REPORTED): a reported usage.cost or an answer from a model off the plan stops the run",
+    "read_by": "scripts/lib/llm-router.mjs (the only door to a model; nothing in this repository calls one today)",
+    "models_from": "boss-os src/shared/models/chains.json kind 4 (public_bulk), read by search-loop/free-reader; this file lists no models"
+  }
 }
