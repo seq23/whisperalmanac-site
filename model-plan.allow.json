@@ -1,0 +1,5 @@
+{
+  "allow": [
+    { "glob": "test/zero-paid.test.mjs", "group": "D", "reason": "test of the free reader with a stub plan and fake ids" }
+  ]
+}
