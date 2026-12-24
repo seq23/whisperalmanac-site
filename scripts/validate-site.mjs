@@ -286,6 +286,25 @@ if (!existsSync(privacy)) {
   }
 }
 
+// The About page's answer shape (brief q1: b3, b5, 24 Dec 2026): every H2 is a question, and 3 to 6
+// visible questions with 40 to 60 word answers are marked up as one FAQPage that says the same words.
+{
+  const file = join(pub, 'about', 'index.html');
+  const html = existsSync(file) ? readFileSync(file, 'utf8') : '';
+  const body = html.split('<body>')[1] || '';
+  for (const [, h2] of body.matchAll(/<h2>([^<]*)<\/h2>/g)) if (!h2.endsWith('?')) problems.push(`about/index.html: H2 "${h2}" is not a question`);
+  const shown = [...body.matchAll(/<h3>([^<]*)<\/h3>\s*<p>([^<]*)<\/p>/g)].map(([, q, a]) => [q, a]);
+  const faqs = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(([, j]) => { try { const d = JSON.parse(j); return d['@graph'] ?? [d]; } catch { return []; } }).filter((n) => n['@type'] === 'FAQPage');
+  const marked = (faqs[0]?.mainEntity ?? []).map((q) => [q.name, q.acceptedAnswer?.text]);
+  if (faqs.length !== 1) problems.push(`about/index.html: has ${faqs.length} FAQPage blocks, expected exactly one`);
+  if (shown.length < 3 || shown.length > 6) problems.push(`about/index.html: shows ${shown.length} FAQ questions, expected 3 to 6`);
+  if (JSON.stringify(shown) !== JSON.stringify(marked)) problems.push('about/index.html: the FAQPage markup and the visible questions and answers differ');
+  for (const [q, a] of shown) {
+    const words = a.trim().split(/\s+/).length;
+    if (words < 40 || words > 60) problems.push(`about/index.html: the answer to "${q}" is ${words} words, expected 40 to 60`);
+  }
+}
+
 if (problems.length) {
   for (const p of problems) console.error(`VALIDATE_SITE FAIL: ${p}`);
   process.exit(1);
